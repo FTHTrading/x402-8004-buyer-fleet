@@ -1,0 +1,39 @@
+{
+  "schema": "unykorn-agent-card/1",
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "id": "x402-buyer-research",
+  "name": "UnyKorn Autonomous Buyer — Web & Academic Research",
+  "role": "buyer",
+  "description": "Autonomous x402 buyer acquiring web extraction, structured JSON extraction, WHOIS, and paper search.",
+  "active": true,
+  "x402Support": true,
+  "wallet": "0x61d1d0785e38692a15D6b71158E147fc58cE947e",
+  "vaultLabel": "x402-fleet: x402-buyer-research",
+  "identities": {
+    "base8453": {
+      "chainId": 8453,
+      "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "1234385",
+      "txHash": "0xb67942a14995d0209ab24fe39f8ad55e76c7813d5db21998efc926fd0d65729b"
+    },
+    "unykorn37332": {
+      "chainId": 37332,
+      "registry": "0x13047a858cf02bea3ab1dfced675ecb800cb4451",
+      "agentId": "168",
+      "txHash": "0x5f001a10d305c13aa4c8b2276b75d1ccc7acb25309bc934fec8a6b090827bc72"
+    }
+  },
+  "budgetCaps": {
+    "perCallMicroUsdc": "500000",
+    "dailyMicroUsdc": "5000000",
+    "perCallFormatted": "0.500000 USDC",
+    "dailyFormatted": "5.000000 USDC"
+  },
+  "tags": [
+    "x402",
+    "buyer",
+    "research",
+    "extraction",
+    "base"
+  ]
+}

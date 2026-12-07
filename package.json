@@ -1,0 +1,29 @@
+{
+  "name": "x402-8004-buyer-fleet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated two-sided x402 + ERC-8004 verifier, buyer, and reputation-rating fleet sealed with UnyKorn Wallet Vault.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "fleet:provision": "node src/runners/provision-fleet.mjs",
+    "balance:check": "node src/runners/fund-and-issue.mjs --dry-run",
+    "fleet:fund": "node src/runners/fund-and-issue.mjs --mode=fund --dry-run",
+    "fleet:register-8004": "node src/runners/fund-and-issue.mjs --mode=register --dry-run",
+    "sweep:probe": "node src/runners/sweep-catalog.mjs --probe-only",
+    "sweep:random-probe": "node src/runners/sweep-catalog.mjs --probe-only --random --limit=20",
+    "sweep:random-canary": "node src/runners/sweep-catalog.mjs --pay --random --limit=5 --max-route-usdc=0.02 --max-spend-usdc=0.05",
+    "sweep:random-canary-37332": "node src/runners/sweep-catalog.mjs --pay --random --limit=5 --max-route-usdc=0.02 --max-spend-usdc=0.05 --anchor-37332",
+    "sweep:pay": "node src/runners/sweep-catalog.mjs --pay",
+    "sweep:pay-twin": "node src/runners/sweep-catalog.mjs --pay --limit=10 --max-spend-usdc=0.25 --anchor-37332",
+    "twin:check-37332": "node src/runners/sync-twin-37332.mjs --dry-run",
+    "twin:sync-37332": "node src/runners/sync-twin-37332.mjs --execute",
+    "dashboard:build": "node src/runners/build-dashboard.mjs",
+    "external:discover": "node src/runners/discover-external-x402.mjs",
+    "rate:base": "node src/runners/rate-8004-base.mjs",
+    "buyer:run": "node src/runners/buyer-agent.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.30.0"
+  }
+}

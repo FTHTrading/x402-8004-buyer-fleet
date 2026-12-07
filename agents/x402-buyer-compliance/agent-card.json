@@ -1,0 +1,39 @@
+{
+  "schema": "unykorn-agent-card/1",
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "id": "x402-buyer-compliance",
+  "name": "UnyKorn Autonomous Buyer — Compliance & Counterparty",
+  "role": "buyer",
+  "description": "Autonomous x402 buyer acquiring sanctions screening, counterparty reports, entity lookups, and SEC financials.",
+  "active": true,
+  "x402Support": true,
+  "wallet": "0x0C44b705b78B207abE7631A2A62634D03193B539",
+  "vaultLabel": "x402-fleet: x402-buyer-compliance",
+  "identities": {
+    "base8453": {
+      "chainId": 8453,
+      "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "1234383",
+      "txHash": "0x23a0e72a33f99b8f91a71b957ffc72005eaaeeafb0a61328325494a4504c1dfb"
+    },
+    "unykorn37332": {
+      "chainId": 37332,
+      "registry": "0x13047a858cf02bea3ab1dfced675ecb800cb4451",
+      "agentId": "166",
+      "txHash": "0xb490e96b776895a63cea6c8a7a3ec940ea6b9fc638d17ca493ec14fa638d5f1e"
+    }
+  },
+  "budgetCaps": {
+    "perCallMicroUsdc": "500000",
+    "dailyMicroUsdc": "5000000",
+    "perCallFormatted": "0.500000 USDC",
+    "dailyFormatted": "5.000000 USDC"
+  },
+  "tags": [
+    "x402",
+    "buyer",
+    "compliance",
+    "kyb",
+    "base"
+  ]
+}

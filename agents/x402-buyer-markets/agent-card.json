@@ -1,0 +1,39 @@
+{
+  "schema": "unykorn-agent-card/1",
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "id": "x402-buyer-markets",
+  "name": "UnyKorn Autonomous Buyer — Markets & On-Chain",
+  "role": "buyer",
+  "description": "Autonomous x402 buyer acquiring wallet briefs, token briefs, DeFi yields, and multi-chain scans.",
+  "active": true,
+  "x402Support": true,
+  "wallet": "0x0584F4163073c4ca9350CBB2699F3B9Cb2ADd6FD",
+  "vaultLabel": "x402-fleet: x402-buyer-markets",
+  "identities": {
+    "base8453": {
+      "chainId": 8453,
+      "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "1234384",
+      "txHash": "0xd4ed8280520b7e2b870f5daf41c0240da36d94f2feeb51dcbe50363a5cc2dc40"
+    },
+    "unykorn37332": {
+      "chainId": 37332,
+      "registry": "0x13047a858cf02bea3ab1dfced675ecb800cb4451",
+      "agentId": "167",
+      "txHash": "0xaee867aa5f8813218ed2b31fccc5de21c62690154edf3ff8cebc43f0bfc8343c"
+    }
+  },
+  "budgetCaps": {
+    "perCallMicroUsdc": "500000",
+    "dailyMicroUsdc": "5000000",
+    "perCallFormatted": "0.500000 USDC",
+    "dailyFormatted": "5.000000 USDC"
+  },
+  "tags": [
+    "x402",
+    "buyer",
+    "markets",
+    "defi",
+    "base"
+  ]
+}

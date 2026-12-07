@@ -1,0 +1,38 @@
+{
+  "schema": "unykorn-agent-card/1",
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "id": "x402-verifier-core",
+  "name": "UnyKorn Independent x402 Verifier Core",
+  "role": "verifier",
+  "description": "Independent x402 v1/v2 catalog sweeper, 402 quote validator, and EIP-3009 settlement verifier.",
+  "active": true,
+  "x402Support": true,
+  "wallet": "0x9C17A4d25150D08A59358B80c8988Bb37335531B",
+  "vaultLabel": "x402-fleet: x402-verifier-core",
+  "identities": {
+    "base8453": {
+      "chainId": 8453,
+      "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "1234381",
+      "txHash": "0x242fb6b38052dcfdb38434664d670a040205349ff73c8f700e3bd940bec3d943"
+    },
+    "unykorn37332": {
+      "chainId": 37332,
+      "registry": "0x13047a858cf02bea3ab1dfced675ecb800cb4451",
+      "agentId": "164",
+      "txHash": "0xe85aeaeb9de26898eda5164a28abfc4edf7e881b219d2f5749d5198e7b535432"
+    }
+  },
+  "budgetCaps": {
+    "perCallMicroUsdc": "250000",
+    "dailyMicroUsdc": "5000000",
+    "perCallFormatted": "0.250000 USDC",
+    "dailyFormatted": "5.000000 USDC"
+  },
+  "tags": [
+    "x402",
+    "verifier",
+    "qa",
+    "base"
+  ]
+}

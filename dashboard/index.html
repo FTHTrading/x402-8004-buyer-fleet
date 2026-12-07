@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UnyKorn x402 + ERC-8004 Dual-Chain Fleet Telemetry</title>
+  <style>
+    :root, [data-theme="light"] {
+      --bg-canvas: #f6f4ef;
+      --bg-radial-1: rgba(180, 83, 9, 0.08);
+      --bg-radial-2: rgba(15, 23, 42, 0.06);
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(18, 21, 28, 0.11);
+      --glass-highlight: rgba(255, 255, 255, 0.9);
+      --text-primary: #11151d;
+      --text-secondary: #4a5568;
+      --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.11);
+      --ok-fg: #047857;
+      --ok-bg: rgba(4, 120, 87, 0.11);
+      --twin-fg: #1d4ed8;
+      --twin-bg: rgba(29, 78, 216, 0.1);
+      --warn-fg: #b45309;
+      --warn-bg: rgba(180, 83, 9, 0.12);
+      --shadow: 0 18px 42px -20px rgba(17, 21, 29, 0.18);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #080a0f;
+      --bg-radial-1: rgba(217, 119, 6, 0.16);
+      --bg-radial-2: rgba(148, 163, 184, 0.09);
+      --glass-bg: rgba(16, 20, 29, 0.76);
+      --glass-strong: rgba(22, 27, 39, 0.9);
+      --glass-border: rgba(203, 213, 225, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.06);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --ok-fg: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.14);
+      --twin-fg: #93c5fd;
+      --twin-bg: rgba(147, 197, 253, 0.14);
+      --warn-fg: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.15);
+      --shadow: 0 22px 48px -20px rgba(0, 0, 0, 0.75);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-radial-1), transparent 42%),
+        radial-gradient(circle at 88% 12%, var(--bg-radial-2), transparent 45%);
+      min-height: 100vh;
+      line-height: 1.45;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 22px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.22rem;
+      letter-spacing: -0.02em;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      border: 1px solid transparent;
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .theme-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .kpi-label {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.38rem;
+      font-weight: 700;
+      margin: 6px 0 3px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-note {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      margin-bottom: 20px;
+      padding: 20px 22px;
+      border-radius: 18px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 1rem;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--glass-border);
+      font-weight: 600;
+    }
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--glass-border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th.num { text-align: right; }
+
+    .agent-id { font-weight: 650; }
+    .sub-meta { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; }
+    .mono, .mono-cell { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }
+    .mono-cell { display: inline-flex; align-items: center; gap: 6px; }
+    .break { word-break: break-all; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-ok {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 650;
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+    .badge-twin {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 650;
+      background: var(--twin-bg);
+      color: var(--twin-fg);
+    }
+    .badge-warn {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 650;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+    }
+    .badge-muted { color: var(--text-secondary); font-size: 0.78rem; }
+
+    .ext-link { color: var(--text-primary); text-decoration: none; border-bottom: 1px dashed var(--glass-border); }
+    .ext-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+    .search-input {
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+      color: var(--text-primary);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      min-width: 220px;
+    }
+
+    .ledger-list { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; }
+    .ledger-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+    }
+    .ledger-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .ledger-summary { font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    .ledger-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.75rem; color: var(--text-secondary); }
+    .empty-cell { text-align: center; color: var(--text-secondary); padding: 20px; }
+    .footer-note {
+      margin-top: 18px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>UnyKorn x402 + ERC-8004 Dual-Chain Fleet Telemetry</h1>
+          <div class="subtitle">Isolated Demand-Side Verifiers, Autonomous Buyers, &amp; Digital Twin Audit Ledger (Base 8453 + UnyKorn 37332)</div>
+        </div>
+      </div>
+      <div class="controls">
+        <a class="theme-btn" style="text-decoration:none" href="https://github.com/FTHTrading/x402-8004-buyer-fleet" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="theme-btn" style="text-decoration:none" href="https://twin.unykorn.org/.well-known/x402" target="_blank" rel="noopener">x402 Catalog</a>
+        <a class="theme-btn" style="text-decoration:none" href="https://twin.unykorn.org/mcp" target="_blank" rel="noopener">Hosted MCP</a>
+        <a class="theme-btn" style="text-decoration:none" href="https://chain.unykorn.ai/gate" target="_blank" rel="noopener">Chain 37332 Gate</a>
+        <span class="status-chip">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="5"></circle></svg>
+          LIVE RPC VERIFIED · 2026-12-07T05:38:07.140Z
+        </span>
+        <button id="themeToggle" class="theme-btn" type="button">Switch to Obsidian Dark</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-label">Base Mainnet (eip155:8453)</div>
+        <div class="kpi-value">#67157555</div>
+        <div class="kpi-note">6 ERC-8004 identities live</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">UnyKorn Record Chain (37332)</div>
+        <div class="kpi-value">#2470682</div>
+        <div class="kpi-note">Gas price 0 wei · 6 twins (#164–#169)</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Fleet Live Capital</div>
+        <div class="kpi-value">1.649000 USDC</div>
+        <div class="kpi-note">0.001172192565135382 ETH gas across 6 wallets</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Catalog Coverage</div>
+        <div class="kpi-value">395 routes</div>
+        <div class="kpi-note">twin.unykorn.org + genesis402 + 3fs</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Chain 37332 Proof Ledger</div>
+        <div class="kpi-value">9 / 9</div>
+        <div class="kpi-note">SHA-256 hash chain intact</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">External x402 Targets</div>
+        <div class="kpi-value">13 ready</div>
+        <div class="kpi-note">Third-party Base USDC (&le; $0.05)</div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Isolated Dual-Chain Fleet (UnyKorn Wallet Vault Fingerprint: 66d9df70c6b78f99)</h2>
+        <span class="badge-twin">Non-Custodial · BigInt Spend Caps · Zero Shared Seller Keys</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Role</th>
+              <th>Vault Wallet (BaseScan)</th>
+              <th class="num">Base 8004 ID</th>
+              <th class="num">Chain 37332 Twin</th>
+              <th class="num">Live Balance</th>
+              <th class="num">Spend Caps</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+        <tr>
+          <td>
+            <div class="agent-id">x402-verifier-core</div>
+            <div class="sub-meta">UnyKorn Independent x402 Verifier Core</div>
+          </td>
+          <td><span class="pill role-verifier">verifier</span></td>
+          <td>
+            <div class="mono-cell">
+              <a class="ext-link" href="https://basescan.org/address/0x9C17A4d25150D08A59358B80c8988Bb37335531B" target="_blank" rel="noopener">0x9C17A4...35531B</a>
+              <button class="copy-btn" type="button" data-copy="0x9C17A4d25150D08A59358B80c8988Bb37335531B" title="Copy address">Copy</button>
+            </div>
+          </td>
+          <td class="num">
+            <span class="badge-ok">#1234381</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <span class="badge-twin">#164</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <div>0.151000 USDC</div>
+            <div class="sub-meta">0.000195433874050946 ETH</div>
+          </td>
+          <td class="num">
+            <div>0.250000 USDC</div>
+            <div class="sub-meta">5.000000 USDC / day</div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="agent-id">x402-verifier-redteam</div>
+            <div class="sub-meta">UnyKorn Independent x402 Adversarial Prober</div>
+          </td>
+          <td><span class="pill role-redteam">redteam</span></td>
+          <td>
+            <div class="mono-cell">
+              <a class="ext-link" href="https://basescan.org/address/0xc67a97620D9a0Ff7B50cDD17694043B24368647b" target="_blank" rel="noopener">0xc67a97...68647b</a>
+              <button class="copy-btn" type="button" data-copy="0xc67a97620D9a0Ff7B50cDD17694043B24368647b" title="Copy address">Copy</button>
+            </div>
+          </td>
+          <td class="num">
+            <span class="badge-ok">#1234382</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <span class="badge-twin">#165</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <div>0.250000 USDC</div>
+            <div class="sub-meta">0.000195439290519997 ETH</div>
+          </td>
+          <td class="num">
+            <div>0.100000 USDC</div>
+            <div class="sub-meta">2.000000 USDC / day</div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="agent-id">x402-buyer-compliance</div>
+            <div class="sub-meta">UnyKorn Autonomous Buyer — Compliance &amp; Counterparty</div>
+          </td>
+          <td><span class="pill role-buyer">buyer</span></td>
+          <td>
+            <div class="mono-cell">
+              <a class="ext-link" href="https://basescan.org/address/0x0C44b705b78B207abE7631A2A62634D03193B539" target="_blank" rel="noopener">0x0C44b7...93B539</a>
+              <button class="copy-btn" type="button" data-copy="0x0C44b705b78B207abE7631A2A62634D03193B539" title="Copy address">Copy</button>
+            </div>
+          </td>
+          <td class="num">
+            <span class="badge-ok">#1234383</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <span class="badge-twin">#166</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <div>0.350000 USDC</div>
+            <div class="sub-meta">0.000195291871089089 ETH</div>
+          </td>
+          <td class="num">
+            <div>0.500000 USDC</div>
+            <div class="sub-meta">5.000000 USDC / day</div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="agent-id">x402-buyer-markets</div>
+            <div class="sub-meta">UnyKorn Autonomous Buyer — Markets &amp; On-Chain</div>
+          </td>
+          <td><span class="pill role-buyer">buyer</span></td>
+          <td>
+            <div class="mono-cell">
+              <a class="ext-link" href="https://basescan.org/address/0x0584F4163073c4ca9350CBB2699F3B9Cb2ADd6FD" target="_blank" rel="noopener">0x0584F4...ADd6FD</a>
+              <button class="copy-btn" type="button" data-copy="0x0584F4163073c4ca9350CBB2699F3B9Cb2ADd6FD" title="Copy address">Copy</button>
+            </div>
+          </td>
+          <td class="num">
+            <span class="badge-ok">#1234384</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <span class="badge-twin">#167</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <div>0.350000 USDC</div>
+            <div class="sub-meta">0.000195444973677665 ETH</div>
+          </td>
+          <td class="num">
+            <div>0.500000 USDC</div>
+            <div class="sub-meta">5.000000 USDC / day</div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="agent-id">x402-buyer-research</div>
+            <div class="sub-meta">UnyKorn Autonomous Buyer — Web &amp; Academic Research</div>
+          </td>
+          <td><span class="pill role-buyer">buyer</span></td>
+          <td>
+            <div class="mono-cell">
+              <a class="ext-link" href="https://basescan.org/address/0x61d1d0785e38692a15D6b71158E147fc58cE947e" target="_blank" rel="noopener">0x61d1d0...cE947e</a>
+              <button class="copy-btn" type="button" data-copy="0x61d1d0785e38692a15D6b71158E147fc58cE947e" title="Copy address">Copy</button>
+            </div>
+          </td>
+          <td class="num">
+            <span class="badge-ok">#1234385</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <span class="badge-twin">#168</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <div>0.348000 USDC</div>
+            <div class="sub-meta">0.000195291726216578 ETH</div>
+          </td>
+          <td class="num">
+            <div>0.500000 USDC</div>
+            <div class="sub-meta">5.000000 USDC / day</div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="agent-id">x402-rater-8004</div>
+            <div class="sub-meta">UnyKorn Independent ERC-8004 Reputation Attester</div>
+          </td>
+          <td><span class="pill role-rater">rater</span></td>
+          <td>
+            <div class="mono-cell">
+              <a class="ext-link" href="https://basescan.org/address/0xaa533c0F80cbdaa05C2329809fa30A78BE63A368" target="_blank" rel="noopener">0xaa533c...63A368</a>
+              <button class="copy-btn" type="button" data-copy="0xaa533c0F80cbdaa05C2329809fa30A78BE63A368" title="Copy address">Copy</button>
+            </div>
+          </td>
+          <td class="num">
+            <span class="badge-ok">#1234386</span>
+            <div class="sub-meta">nonce 1</div>
+          </td>
+          <td class="num">
+            <span class="badge-twin">#169</span>
+            <div class="sub-meta">nonce 4</div>
+          </td>
+          <td class="num">
+            <div>0.200000 USDC</div>
+            <div class="sub-meta">0.000195290829581107 ETH</div>
+          </td>
+          <td class="num">
+            <div>0.100000 USDC</div>
+            <div class="sub-meta">1.000000 USDC / day</div>
+          </td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="split-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Latest Paid Canary Sweep (2026-12-07T05:25:32.769Z)</h2>
+          <input id="sweepFilter" class="search-input" type="search" placeholder="Filter routes or status...">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Outcome</th>
+                <th class="num">Quoted / Paid</th>
+                <th class="num">Score</th>
+                <th class="num">Latency</th>
+              </tr>
+            </thead>
+            <tbody id="sweepTableBody">
+              
+            <tr data-filter-row="/price/paypal-usd post 200 paid">
+              <td><span class="pill">POST</span></td>
+              <td class="mono">/price/paypal-usd</td>
+              <td><span class="badge-ok">200 PAID</span></td>
+              <td class="num">0.003000 USDC</td>
+              <td class="num">8500 / 10000</td>
+              <td class="num">926 ms</td>
+            </tr>
+
+            <tr data-filter-row="/merkle-root post 400 refused">
+              <td><span class="pill">POST</span></td>
+              <td class="mono">/merkle-root</td>
+              <td><span class="badge-warn">400 REFUSED</span></td>
+              <td class="num">0.003000 USDC</td>
+              <td class="num">--</td>
+              <td class="num">146 ms</td>
+            </tr>
+
+            <tr data-filter-row="/defi/chain/solana post 200 paid">
+              <td><span class="pill">POST</span></td>
+              <td class="mono">/defi/chain/solana</td>
+              <td><span class="badge-ok">200 PAID</span></td>
+              <td class="num">0.010000 USDC</td>
+              <td class="num">8500 / 10000</td>
+              <td class="num">1015 ms</td>
+            </tr>
+
+            <tr data-filter-row="/price/near post 200 paid">
+              <td><span class="pill">POST</span></td>
+              <td class="mono">/price/near</td>
+              <td><span class="badge-ok">200 PAID</span></td>
+              <td class="num">0.003000 USDC</td>
+              <td class="num">8500 / 10000</td>
+              <td class="num">902 ms</td>
+            </tr>
+
+            <tr data-filter-row="/research/npm-package post 400 refused">
+              <td><span class="pill">POST</span></td>
+              <td class="mono">/research/npm-package</td>
+              <td><span class="badge-warn">400 REFUSED</span></td>
+              <td class="num">0.003000 USDC</td>
+              <td class="num">--</td>
+              <td class="num">78 ms</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Chain 37332 Immutable Proof Ledger</h2>
+          <span class="badge-ok">HASH CHAIN VERIFIED</span>
+        </div>
+        <div class="ledger-list">
+          
+          <div class="ledger-item">
+            <div class="ledger-head">
+              <span class="pill">sweep_anchored_37332</span>
+              <span class="sub-meta mono">2026-12-07T05:25:37.392Z</span>
+            </div>
+            <div class="ledger-summary">Anchored pay sweep (3/5 paid, 0.016000 USDC) on Chain 37332</div>
+            <div class="ledger-meta">
+              <span>Tx: <span class="mono">0xda2a3ba0...f9a3c2bd</span>
+                <button class="copy-btn" type="button" data-copy="0xda2a3ba0139da9bb468afcba99360de7aa6827bcaa13405efbf19993f9a3c2bd">Copy</button>
+              </span>
+              <span>Entry SHA-256: <span class="mono">de06433b5a...844a4c92</span></span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-head">
+              <span class="pill">sweep_anchored_37332</span>
+              <span class="sub-meta mono">2026-12-07T05:24:29.023Z</span>
+            </div>
+            <div class="ledger-summary">Anchored pay sweep (4/4 paid, 0.043000 USDC) on Chain 37332</div>
+            <div class="ledger-meta">
+              <span>Tx: <span class="mono">0x41a82125...ef716d58</span>
+                <button class="copy-btn" type="button" data-copy="0x41a82125fdeca79baaabde3982df41a8572693834577e22302f814b1ef716d58">Copy</button>
+              </span>
+              <span>Entry SHA-256: <span class="mono">3ad36fe238...c76d4a7d</span></span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-head">
+              <span class="pill">twin_sync_attestation_37332</span>
+              <span class="sub-meta mono">2026-12-07T04:43:24.149Z</span>
+            </div>
+            <div class="ledger-summary">Anchored fleet twin sync &amp; latest sweep digest on Chain 37332 Reputation Registry</div>
+            <div class="ledger-meta">
+              <span>Tx: <span class="mono">0xaa779dac...9b67c5b3</span>
+                <button class="copy-btn" type="button" data-copy="0xaa779dace7c70194b77ce10f101bae3713134c56736d9e36083347249b67c5b3">Copy</button>
+              </span>
+              <span>Entry SHA-256: <span class="mono">126ef3f0f3...3e79fca2</span></span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-head">
+              <span class="pill">twin_registered_37332</span>
+              <span class="sub-meta mono">2026-12-07T04:43:19.659Z</span>
+            </div>
+            <div class="ledger-summary">Registered x402-rater-8004 Digital Twin on UnyKorn Record Chain 37332 (agentId=169)</div>
+            <div class="ledger-meta">
+              <span>Tx: <span class="mono">0x30057b02...e86aeafa</span>
+                <button class="copy-btn" type="button" data-copy="0x30057b027107601ae92055e97b0659df477deaceb970c46d98c39301e86aeafa">Copy</button>
+              </span>
+              <span>Entry SHA-256: <span class="mono">6aea35bd8c...dbb161e2</span></span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-head">
+              <span class="pill">twin_registered_37332</span>
+              <span class="sub-meta mono">2026-12-07T04:43:15.144Z</span>
+            </div>
+            <div class="ledger-summary">Registered x402-buyer-research Digital Twin on UnyKorn Record Chain 37332 (agentId=168)</div>
+            <div class="ledger-meta">
+              <span>Tx: <span class="mono">0x5f001a10...0827bc72</span>
+                <button class="copy-btn" type="button" data-copy="0x5f001a10d305c13aa4c8b2276b75d1ccc7acb25309bc934fec8a6b090827bc72">Copy</button>
+              </span>
+              <span>Entry SHA-256: <span class="mono">637aa526d0...6897ec6b</span></span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-head">
+              <span class="pill">twin_registered_37332</span>
+              <span class="sub-meta mono">2026-12-07T04:43:10.604Z</span>
+            </div>
+            <div class="ledger-summary">Registered x402-buyer-markets Digital Twin on UnyKorn Record Chain 37332 (agentId=167)</div>
+            <div class="ledger-meta">
+              <span>Tx: <span class="mono">0xaee867aa...bfc8343c</span>
+                <button class="copy-btn" type="button" data-copy="0xaee867aa5f8813218ed2b31fccc5de21c62690154edf3ff8cebc43f0bfc8343c">Copy</button>
+              </span>
+              <span>Entry SHA-256: <span class="mono">af7596941f...1ea6ca3c</span></span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-head">
+              <span class="pill">twin_registered_37332</span>
+              <span class="sub-meta mono">2026-12-07T04:43:05.848Z</span>
+            </div>
+            <div class="ledger-summary">Registered x402-buyer-compliance Digital Twin on UnyKorn Record Chain 37332 (agentId=166)</div>
+            <div class="ledger-meta">
+              <span>Tx: <span class="mono">0xb490e96b...638d5f1e</span>
+                <button class="copy-btn" type="button" data-copy="0xb490e96b776895a63cea6c8a7a3ec940ea6b9fc638d17ca493ec14fa638d5f1e">Copy</button>
+              </span>
+              <span>Entry SHA-256: <span class="mono">434f32fa45...58afd79f</span></span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-head">
+              <span class="pill">twin_registered_37332</span>
+              <span class="sub-meta mono">2026-12-07T04:43:01.321Z</span>
+            </div>
+            <div class="ledger-summary">Registered x402-verifier-redteam Digital Twin on UnyKorn Record Chain 37332 (agentId=165)</div>
+            <div class="ledger-meta">
+              <span>Tx: <span class="mono">0xdda58e80...72cd4ac2</span>
+                <button class="copy-btn" type="button" data-copy="0xdda58e80aa323773ad2c09b47bc383b4b44890c53732b05569b9ee9c72cd4ac2">Copy</button>
+              </span>
+              <span>Entry SHA-256: <span class="mono">526678728f...c9f51336</span></span>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <div class="ledger-head">
+              <span class="pill">twin_registered_37332</span>
+              <span class="sub-meta mono">2026-12-07T04:42:56.827Z</span>
+            </div>
+            <div class="ledger-summary">Registered x402-verifier-core Digital Twin on UnyKorn Record Chain 37332 (agentId=164)</div>
+            <div class="ledger-meta">
+              <span>Tx: <span class="mono">0xe85aeaeb...7b535432</span>
+                <button class="copy-btn" type="button" data-copy="0xe85aeaeb9de26898eda5164a28abfc4edf7e881b219d2f5749d5198e7b535432">Copy</button>
+              </span>
+              <span>Entry SHA-256: <span class="mono">f3db626961...8ddd98ba</span></span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Verified External Third-Party x402 Targets (Coinbase CDP Discovery &le; $0.05 USDC)</h2>
+        <span class="sub-meta">Excludes UnyKorn origins · Ready for external buyer agents (#1234383–#1234385)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>External Resource URL</th>
+              <th class="num">Quote</th>
+              <th class="num">Protocol</th>
+              <th class="num">Latency</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+          <tr>
+            <td><span class="pill">GET</span></td>
+            <td class="mono break">https://keyring-agent.blockchhub.link/api/send-native</td>
+            <td class="num">0.050000 USDC</td>
+            <td class="num">v2</td>
+            <td class="num">475 ms</td>
+          </tr>
+
+          <tr>
+            <td><span class="pill">GET</span></td>
+            <td class="mono break">https://x402.clashofcoins.com/shop/x402/buy</td>
+            <td class="num">0.020000 USDC</td>
+            <td class="num">v2</td>
+            <td class="num">418 ms</td>
+          </tr>
+
+          <tr>
+            <td><span class="pill">GET</span></td>
+            <td class="mono break">https://keyring-agent.blockchhub.link/api/send-token</td>
+            <td class="num">0.050000 USDC</td>
+            <td class="num">v2</td>
+            <td class="num">201 ms</td>
+          </tr>
+
+          <tr>
+            <td><span class="pill">GET</span></td>
+            <td class="mono break">https://x402.tbs-digital.com/weather/current</td>
+            <td class="num">0.002000 USDC</td>
+            <td class="num">v2</td>
+            <td class="num">620 ms</td>
+          </tr>
+
+          <tr>
+            <td><span class="pill">GET</span></td>
+            <td class="mono break">https://www.api-xpay.com/x402/quote</td>
+            <td class="num">0.005000 USDC</td>
+            <td class="num">v2</td>
+            <td class="num">333 ms</td>
+          </tr>
+
+          <tr>
+            <td><span class="pill">GET</span></td>
+            <td class="mono break">https://api.agents-trust.com/recommend</td>
+            <td class="num">0.010000 USDC</td>
+            <td class="num">v2</td>
+            <td class="num">252 ms</td>
+          </tr>
+
+          <tr>
+            <td><span class="pill">GET</span></td>
+            <td class="mono break">https://blockrun.ai/api/v1/chat/completions</td>
+            <td class="num">0.002000 USDC</td>
+            <td class="num">v2</td>
+            <td class="num">158 ms</td>
+          </tr>
+
+          <tr>
+            <td><span class="pill">GET</span></td>
+            <td class="mono break">https://www.api-xpay.com/x402/ping</td>
+            <td class="num">0.005000 USDC</td>
+            <td class="num">v2</td>
+            <td class="num">272 ms</td>
+          </tr>
+
+          <tr>
+            <td><span class="pill">GET</span></td>
+            <td class="mono break">https://www.api-xpay.com/x402/time</td>
+            <td class="num">0.005000 USDC</td>
+            <td class="num">v2</td>
+            <td class="num">683 ms</td>
+          </tr>
+
+          <tr>
+            <td><span class="pill">GET</span></td>
+            <td class="mono break">https://www.api-xpay.com/x402/payment</td>
+            <td class="num">0.005000 USDC</td>
+            <td class="num">v2</td>
+            <td class="num">239 ms</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>UnyKorn LLC · Strictly Non-Custodial Software Infrastructure · Integer Micro-USDC Arithmetic Only · <a class="ext-link" href="https://github.com/FTHTrading/x402-8004-buyer-fleet" target="_blank" rel="noopener">GitHub</a> · <a class="ext-link" href="https://twin.unykorn.org/.well-known/x402" target="_blank" rel="noopener">x402 Manifest</a> · <a class="ext-link" href="https://twin.unykorn.org/mcp" target="_blank" rel="noopener">Hosted MCP</a> · <a class="ext-link" href="https://chain.unykorn.ai/gate" target="_blank" rel="noopener">Record Chain Gate</a></span>
+      <span>Base Identity Registry: <span class="mono">0x8004A169FB4a3325136EB29fA0ceB6D2e539a432</span> · Chain 37332 Registry: <span class="mono">0x13047a858cf02bea3ab1dfced675ecb800cb4451</span></span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('themeToggle');
+      var saved = null;
+      try { saved = localStorage.getItem('unykorn_fleet_theme'); } catch (e) {}
+      if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+
+      function syncBtn() {
+        var dark = root.getAttribute('data-theme') === 'dark';
+        btn.textContent = dark ? 'Switch to Refractive Alabaster' : 'Switch to Obsidian Dark';
+      }
+      syncBtn();
+
+      btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('unykorn_fleet_theme', next); } catch (e) {}
+        syncBtn();
+      });
+
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (!t || !t.matches('.copy-btn')) return;
+        var val = t.getAttribute('data-copy');
+        if (!val || !navigator.clipboard) return;
+        navigator.clipboard.writeText(val).then(function () {
+          var prev = t.textContent;
+          t.textContent = 'Copied';
+          setTimeout(function () { t.textContent = prev; }, 1200);
+        });
+      });
+
+      var filterInput = document.getElementById('sweepFilter');
+      var tbody = document.getElementById('sweepTableBody');
+      if (filterInput && tbody) {
+        filterInput.addEventListener('input', function () {
+          var q = String(filterInput.value || '').trim().toLowerCase();
+          var rows = tbody.querySelectorAll('tr[data-filter-row]');
+          for (var i = 0; i < rows.length; i++) {
+            var txt = rows[i].getAttribute('data-filter-row') || '';
+            rows[i].style.display = !q || txt.indexOf(q) !== -1 ? '' : 'none';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

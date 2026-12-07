@@ -1,0 +1,38 @@
+{
+  "schema": "unykorn-agent-card/1",
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "id": "x402-rater-8004",
+  "name": "UnyKorn Independent ERC-8004 Reputation Attester",
+  "role": "rater",
+  "description": "Publishes verifiable ERC-8004 Reputation Registry attestations backed by signed x402 delivery receipts.",
+  "active": true,
+  "x402Support": true,
+  "wallet": "0xaa533c0F80cbdaa05C2329809fa30A78BE63A368",
+  "vaultLabel": "x402-fleet: x402-rater-8004",
+  "identities": {
+    "base8453": {
+      "chainId": 8453,
+      "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "1234386",
+      "txHash": "0xdac9e39157f7a4b32b70221fee71cc98ceee627c3723f973e0bca83a885a62d7"
+    },
+    "unykorn37332": {
+      "chainId": 37332,
+      "registry": "0x13047a858cf02bea3ab1dfced675ecb800cb4451",
+      "agentId": "169",
+      "txHash": "0x30057b027107601ae92055e97b0659df477deaceb970c46d98c39301e86aeafa"
+    }
+  },
+  "budgetCaps": {
+    "perCallMicroUsdc": "100000",
+    "dailyMicroUsdc": "1000000",
+    "perCallFormatted": "0.100000 USDC",
+    "dailyFormatted": "1.000000 USDC"
+  },
+  "tags": [
+    "erc8004",
+    "reputation",
+    "attestation",
+    "base"
+  ]
+}

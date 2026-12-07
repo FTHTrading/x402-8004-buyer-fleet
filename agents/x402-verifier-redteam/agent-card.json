@@ -1,0 +1,38 @@
+{
+  "schema": "unykorn-agent-card/1",
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "id": "x402-verifier-redteam",
+  "name": "UnyKorn Independent x402 Adversarial Prober",
+  "role": "redteam",
+  "description": "Adversarial edge-case prober testing expired authorizations, underpayment rejection, and replay guards.",
+  "active": true,
+  "x402Support": true,
+  "wallet": "0xc67a97620D9a0Ff7B50cDD17694043B24368647b",
+  "vaultLabel": "x402-fleet: x402-verifier-redteam",
+  "identities": {
+    "base8453": {
+      "chainId": 8453,
+      "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": "1234382",
+      "txHash": "0xde9106c3f6b15d3ab24b7ac012bb7cc2b8811df018097261ebb8f49327b614c0"
+    },
+    "unykorn37332": {
+      "chainId": 37332,
+      "registry": "0x13047a858cf02bea3ab1dfced675ecb800cb4451",
+      "agentId": "165",
+      "txHash": "0xdda58e80aa323773ad2c09b47bc383b4b44890c53732b05569b9ee9c72cd4ac2"
+    }
+  },
+  "budgetCaps": {
+    "perCallMicroUsdc": "100000",
+    "dailyMicroUsdc": "2000000",
+    "perCallFormatted": "0.100000 USDC",
+    "dailyFormatted": "2.000000 USDC"
+  },
+  "tags": [
+    "x402",
+    "security",
+    "redteam",
+    "base"
+  ]
+}
