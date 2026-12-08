@@ -1,0 +1,31 @@
+name: Security Scan (Secret Hygiene + Dependency Check)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: Secret Hygiene and Lockfile Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Secret pattern scan
+        run: |
+          ! git grep -n -i -E "(sk_live_|sk_test_|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA|EC|OPENSSH|DSA) PRIVATE KEY)" -- . ':(exclude).github/workflows/security-scan.yml' || (echo "Potential secret detected in repository!" && exit 1)
+      - name: Lockfile and npm audit check
+        run: |
+          npm ci --ignore-scripts
+          npm audit --omit=dev --audit-level=moderate
